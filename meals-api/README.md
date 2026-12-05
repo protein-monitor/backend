@@ -18,3 +18,4 @@ Commands:
 - `make run`: start the server on http://localhost:8000
 - `make test`: run the tests
 - `make lint`: check (and fix) the code style
+- `make db-init`: create the 2 databases 'users and meals
