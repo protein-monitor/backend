@@ -3,7 +3,9 @@ from contextlib import asynccontextmanager
 import psycopg
 from fastapi import FastAPI, Response
 
-from app.db import check_database
+from app.db import check_database, get_conn
+from app.schemas import UserCreate
+from app.targets import protein_target
 
 
 @asynccontextmanager
@@ -24,3 +26,17 @@ def healthz(response: Response):
         response.status_code = 503
         return {"status": "degraded", "database": "unreachable"}
     return {"status": "ok", "database": "ok"}
+
+
+@app.post("/api/users", status_code=201)
+def create_user(body: UserCreate):
+    target = body.protein_target_g
+    if target is None:
+        target = protein_target(body.weight_kg)
+    with get_conn() as conn:
+        user = conn.execute(
+            "INSERT INTO users (name, age, weight_kg, height_cm, protein_target_g) "
+            "VALUES (%s, %s, %s, %s, %s) RETURNING *",
+            (body.name, body.age, body.weight_kg, body.height_cm, target),
+        ).fetchone()
+    return user
