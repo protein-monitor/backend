@@ -22,3 +22,4 @@ No application code yet.
 - `make run`: start the server
 - `make test`: run the tests
 - `make lint`: run the linter
+- `make db-init`: create the tables 

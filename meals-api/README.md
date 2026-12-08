@@ -18,6 +18,7 @@ Commands:
 - `make run`: start the server on http://localhost:8000
 - `make test`: run the tests
 - `make lint`: check (and fix) the code style
+- `make db-init`: create the `users` and `meals` tables
 
 ## Database (PostgreSQL)
 
@@ -70,6 +71,14 @@ cp .env.example .env
 ```
 
 Edit `.env` and replace `change-me` with your real password. `.env` is ignored by Git and must never be committed.
+
+### Create the tables
+
+```
+make db-init
+```
+
+This applies `schema.sql`. It is safe to run twice.
 
 ### Check
 
