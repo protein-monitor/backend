@@ -7,4 +7,5 @@ test:
 	python -m pytest
 
 lint:
-	ruff check --fix
+	ruff check --diff
+	ruff check --fix --show-fixes
