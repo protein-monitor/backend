@@ -10,7 +10,8 @@ test:
 	python -m pytest
 
 lint:
-	ruff check --fix
+	ruff check --diff
+	ruff check --fix --show-fixes
 
 db-init:
 	psql "$(DATABASE_URL)" -f schema.sql

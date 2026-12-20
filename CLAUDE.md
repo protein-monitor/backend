@@ -22,4 +22,8 @@ No application code yet.
 - `make run`: start the server
 - `make test`: run the tests
 - `make lint`: run the linter
-- `make db-init`: create the tables 
+- `make db-init`: create the tables
+ 
+## API (meals-api)
+- POST /api/users, GET /api/users, GET /api/users/{id}
+- Business rule: protein_target = weight × 1.8, in app/targets.py

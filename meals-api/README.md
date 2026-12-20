@@ -96,3 +96,22 @@ You should see `Database: connected`. Then `curl -i http://localhost:8000/health
 | `connection refused` | PostgreSQL is not running: `sudo systemctl start postgresql` |
 | `KeyError: 'DATABASE_URL'` | `.env` is missing or not in the folder you run from |
 | `ModuleNotFoundError: dotenv` | The venv is not active: `source .venv/bin/activate` |
+
+## Users API
+
+| Method | Path | Description |
+|---|---|---|
+| POST | `/api/users` | Create a user. If `protein_target_g` is missing, it is computed as weight × 1.8 |
+| GET | `/api/users` | List all users |
+| GET | `/api/users/{id}` | Get one user (`404` if not found) |
+
+Example:
+
+```
+curl -i -X POST http://localhost:8000/api/users \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Mouheb", "age": 22, "weight_kg": 80, "height_cm": 180}'
+```
+
+Returns `201` with `"protein_target_g": 144`. A missing field returns `422`.
+Interactive docs: http://localhost:8000/docs
