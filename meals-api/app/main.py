@@ -1,7 +1,6 @@
 from contextlib import asynccontextmanager
 
 import psycopg
-from fastapi import FastAPI, Response
 from fastapi import FastAPI, HTTPException, Response
 
 from app.db import check_database, get_conn
@@ -42,6 +41,7 @@ def create_user(body: UserCreate):
         ).fetchone()
     return user
 
+
 @app.get("/api/users")
 def list_users():
     with get_conn() as conn:
@@ -51,9 +51,7 @@ def list_users():
 @app.get("/api/users/{user_id}")
 def get_user(user_id: int):
     with get_conn() as conn:
-        user = conn.execute(
-            "SELECT * FROM users WHERE id = %s", (user_id,)
-        ).fetchone()
+        user = conn.execute("SELECT * FROM users WHERE id = %s", (user_id,)).fetchone()
     if user is None:
         raise HTTPException(status_code=404, detail="User not found")
     return user
