@@ -4,7 +4,7 @@ import psycopg
 from fastapi import FastAPI, HTTPException, Response
 
 from app.db import check_database, get_conn
-from app.schemas import UserCreate
+from app.schemas import MealCreate, UserCreate
 from app.targets import protein_target
 
 
@@ -55,3 +55,13 @@ def get_user(user_id: int):
     if user is None:
         raise HTTPException(status_code=404, detail="User not found")
     return user
+
+@app.post("/api/users/{user_id}/meals", status_code=201)
+def create_meal(user_id: int, body: MealCreate):
+    with get_conn() as conn:
+        user = conn.execute(
+            "SELECT protein_target_g FROM users WHERE id = %s", (user_id,)
+        ).fetchone()
+        if user is None:
+            raise HTTPException(status_code=404, detail="User not found")
+        return {"ok": True}   # temporary
