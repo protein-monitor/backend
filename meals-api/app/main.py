@@ -1,9 +1,12 @@
 from contextlib import asynccontextmanager
+from datetime import date
 
 import psycopg
 from fastapi import FastAPI, HTTPException, Response
+from psycopg.types.json import Jsonb
 
 from app.db import check_database, get_conn
+from app.estimator import estimate_meal
 from app.schemas import MealCreate, UserCreate
 from app.targets import protein_target
 
@@ -60,8 +63,24 @@ def get_user(user_id: int):
 def create_meal(user_id: int, body: MealCreate):
     with get_conn() as conn:
         user = conn.execute(
-            "SELECT protein_target_g FROM users WHERE id = %s", (user_id,)
+            "SELECT id, protein_target_g FROM users WHERE id = %s", (user_id,)
         ).fetchone()
         if user is None:
             raise HTTPException(status_code=404, detail="User not found")
-        return {"ok": True}   # temporary
+
+        estimate = estimate_meal(body.text)
+        today = date.today()
+
+        meal = conn.execute(
+            "INSERT INTO meals (user_id, eaten_on, text, items, protein_g) "
+            "VALUES (%s, %s, %s, %s, %s) RETURNING id",
+            (
+                user_id,
+                today,
+                body.text,
+                Jsonb(estimate["items"]),
+                estimate["protein_g"],
+            ),
+        ).fetchone()
+
+        return {"meal_id": meal["id"]}  # temporary
