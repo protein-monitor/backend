@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class UserCreate(BaseModel):
@@ -7,3 +7,6 @@ class UserCreate(BaseModel):
     weight_kg: float
     height_cm: int
     protein_target_g: int | None = None
+
+class MealCreate(BaseModel):
+    text: str = Field(min_length=1, max_length=300)
